@@ -13,12 +13,12 @@ namespace PayGram.Public.Responses
 		/// <summary>
 		/// The unique GUID identifying this invoice. Used to look up or reference the invoice across the system.
 		/// The all-zero guid (<see cref="Guid.Empty"/>) in a successful answer means the code is withheld (<see cref="CodesWithheld"/>):
-		/// CheckUnique answering a support account about someone else's open voucher. Redeeming it only answers "not found".
+		/// CheckUnique answered it to support accounts from 2026-10-31 to 2026-12-23. Redeeming it only answers "not found".
 		/// </summary>
 		public Guid InvoiceCode { get; set; }
 		/// <summary>
-		/// True when the codes that redeem this invoice are withheld from the caller (CheckUnique answering an account with the
-		/// CanSeeTransactionInfo permission about someone else's open voucher or red envelope, TelegramBotServer#66): a successful
+		/// True when the codes that redeem this invoice are withheld from the caller (TelegramBotServer#66: CheckUnique no longer
+		/// answers it since TelegramBotServer#93, an account sees only what it is a party of, with its codes): a successful
 		/// answer whose <see cref="InvoiceCode"/> is the all-zero guid (<see cref="FriendlyVoucherCode"/> is then null too). Computed,
 		/// never written in JSON. False on a failed answer, which carries no invoice
 		/// </summary>
