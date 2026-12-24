@@ -55,10 +55,9 @@ namespace PayGram.Public.Responses
 
 	/// <summary>
 	/// Returned by <c>CheckUnique</c>: the invoices matching the query, and the state of the operation created with that
-	/// unique key, when the query is one. Every account sees only the invoices it is a party of (by callback data only the ones it
-	/// created, the callback data being its own) and its own operations, PayGram support and moderation accounts included (since
-	/// 2026-12-23, TelegramBotServer#93; before, those saw every one of the client, with some codes withheld). Success with an empty
-	/// list means nothing matched: something that exists but is not yours is answered as something that does not exist.
+	/// unique key, when the query is one. You see only the invoices you are a party of (by callback data only the ones you
+	/// created, the callback data being yours) and your own operations; anything else is answered as not found. Success with an
+	/// empty list means nothing matched.
 	/// </summary>
 	public class ResponseCheckUnique : PaygramResponse
 	{
