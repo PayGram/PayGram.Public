@@ -217,6 +217,7 @@ The body carries the type in `callbackType` (a number; `UserCallbackInfo.Callbac
 | `WithdrawInfo` (1) | `withdrawInfo` | A withdrawal changed status. Once Completed, `adminResponse.adminResponse` is the transaction hash, or, once PayGram enables internal routing, `internal:<withdrawal id>` (the `InvoiceCode` of the withdraw answer) when the destination was another user's PayGram deposit address: completed inside PayGram, nothing on chain: `adminResponse.networkFee` is 0, but the user is still charged the `Fees` quoted at creation (kept by PayGram, not refunded) and the receiver gets `Amount - Fees`. A withdrawal to the user's own PayGram deposit address is refused, nothing debited. |
 | `ReportReady` (6) | `reportInfo` | A statement export you booked is ready. |
 | `InvoiceExpired` (7) | `expiredInfo` | A payment request you issued expired unpaid (30 minutes after its creation): status `Expired` (10), it cannot be paid any more, no money moved. `callbackData` is the `Cd` of your invoice; issue a new one if the customer still wants to pay. |
+| `BlockedAddress` (8) | `blockedAddressInfo` | A withdrawal address was blocked or unblocked by PayGram. Only the accounts PayGram enabled for it receive it: ask support. See the [integration guide](docs/blocked-address-callbacks.md). |
 
 Example body:
 
@@ -433,6 +434,7 @@ The production base URL is `https://pubapi.paygr.am/PayGramUsers/`, and every ca
 | `Convert(src, dest, amount)` | `Convert` | | the converted amount (a quote: nothing is moved) |
 | `GetUpdatesAsync()` | `GetUpdates` | | `ResponseGetUpdates` (polling fallback, see [section 5](#5-receiving-updates-use-the-webhook-not-polling)) |
 | `CancelPendingCallbacksAsync()` | `CancelPendingCallbacks` | | development only |
+| `GetBlockedAddressesAsync(GetBlockedAddressesRequest)` | `GetBlockedAddresses` | | `ResponseBlockedAddresses`: the withdrawal addresses blocked now, paged; only the accounts enabled for the blocked address callbacks ([guide](docs/blocked-address-callbacks.md)) |
 
 **Exchange rates (3.5).** `ResponseGetExchangeRates.Rates[base][quote]` is the price of one `base` in `quote`, with its spreads and `UpdatedUTC`. Besides the pairs PayGram quotes directly, the answer also lists the pairs it can only compute by chaining fresh quotes (for example USD/PHPT and its inverse PHPT/USD, when there is no fresh direct quote for them): those carry `Derived` true (`derived` in JSON) and `Path`, the currencies crossed from the base to the quote included. The route depends on the quotes available at that moment: read it from `Path`, never assume one. A derived price is the product of its legs, each spread is compounded as `1 - Π(1 - spread)`, `UpdatedUTC` is the oldest leg, and it is the rate a `Convert` of that pair uses at that moment. A pair whose leg is missing or expired is simply not listed: no rate is ever invented. Direct quotes are written exactly as before (no `derived`, no `path`), so an older SDK reads the answer unchanged and simply ignores the two fields.
 

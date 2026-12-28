@@ -79,5 +79,9 @@ namespace PayGram.Public
 		ResponseAdminRates = 60,
 		/// <summary>Admin: the outcome of a change of a rate's spreads, before and after (AdminSetRateSpreads, the admin panel only)</summary>
 		ResponseAdminRateSpreadsSet = 61,
+		/// <summary>The withdrawal addresses blocked now, paged (GetBlockedAddresses, only the accounts enabled for the blocked address callbacks)</summary>
+		ResponseBlockedAddresses = 62,
+		/// <summary>Admin: a user receives, or no longer receives, the blocked address callbacks (AdminSetBlockedAddressCallbacks, the admin panel only)</summary>
+		ResponseAdminBlockedAddressCallbacksSet = 63,
 	}
 }

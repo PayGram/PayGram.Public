@@ -31,6 +31,11 @@
 		/// Received by the issuer of a payment request nobody paid within its validity: the invoice is Expired and
 		/// cannot be paid any more. The details are in ExpiredInfo.
 		/// </summary>
-		InvoiceExpired = 7
+		InvoiceExpired = 7,
+		/// <summary>
+		/// A withdrawal address was blocked or unblocked by PayGram. Sent only to the accounts PayGram enabled for it.
+		/// The details are in BlockedAddressInfo.
+		/// </summary>
+		BlockedAddress = 8
 	}
 }

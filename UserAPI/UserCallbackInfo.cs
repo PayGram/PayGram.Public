@@ -1,4 +1,6 @@
-﻿namespace PayGram.Public.UserAPI
+﻿using Newtonsoft.Json;
+
+namespace PayGram.Public.UserAPI
 {
 	public class UserCallbackInfo
 	{
@@ -24,6 +26,9 @@
 		public UserCallbackReportInfo ReportInfo { get; set; }
 		/// <summary>Set when a payment request of yours expired unpaid (<see cref="UserCallbackTypes.InvoiceExpired"/>)</summary>
 		public UserCallbackInvoiceExpired? ExpiredInfo { get; set; }
+		/// <summary>Set when a withdrawal address was blocked or unblocked (<see cref="UserCallbackTypes.BlockedAddress"/>): only the accounts PayGram enabled for it receive it</summary>
+		[JsonProperty(NullValueHandling = NullValueHandling.Ignore)] // absent when null: the wire format of every other callback is unchanged
+		public UserCallbackBlockedAddress? BlockedAddressInfo { get; set; }
 		/// <summary>
 		/// DEPRECATED, verify the callback through the hmac headers instead (see <see cref="CallbackSignature"/>):
 		/// they cover the whole body ("{timestamp}.{raw json body}", key = your SignSeed), while this legacy field
@@ -40,6 +45,7 @@
 			: MoneySentInfo != null ? UserCallbackTypes.MoneySent
 			: ReportInfo != null ? UserCallbackTypes.ReportReady
 			: ExpiredInfo != null ? UserCallbackTypes.InvoiceExpired
+			: BlockedAddressInfo != null ? UserCallbackTypes.BlockedAddress
 			: UserCallbackTypes.CallbackInfo;
 
 
