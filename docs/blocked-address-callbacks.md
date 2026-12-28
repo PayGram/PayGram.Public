@@ -74,7 +74,7 @@ The same address unblocked later:
 | `address` | string | The address as PayGram stores it. |
 | `networkFamily` | string or null | `EVM`, `TRON`, `BTC` or `LTC`, only when the format of the address proves it; otherwise null (for example a Bitcoin address starting with `1` or `3`, a format other coins share). For information only: the block is on every network. |
 | `dateUtc` | datetime | When it was blocked, or unblocked. |
-| `note` | string or null | The note PayGram wrote when it blocked the address, free text. An `unblocked` event repeats that note; it does not say why the address was unblocked. |
+| `note` | string or null | The note PayGram wrote when it blocked the address: free text written by a person. It may contain ids (your own player ids, PayGram ids, Telegram ids) without saying which kind: show it to people, do not parse it. An `unblocked` event repeats that note; it does not say why the address was unblocked. |
 
 Treat the fields as additive: ignore the ones you do not know. The .NET type is `UserCallbackBlockedAddress` (`UserCallbackInfo.BlockedAddressInfo`).
 
@@ -110,8 +110,8 @@ The full procedure is in the [README, section 6](../README.md#6-verifying-the-ca
 - Any other answer, a timeout (a couple of seconds) or a connection error: PayGram sends the same event again **every 5 minutes for up to 15 days**, with a fresh timestamp and signature. The body, `id` and `eventId` stay the same.
 - **404 or 410** mean that the endpoint is gone: PayGram slows down and gives up after about a day.
 - These events have **their own queue**. One you do not accept holds back only the later blocked address events, never your payment callbacks, and a failing payment callback does not hold these.
-- Payment callbacks are sent first. When PayGram blocks many addresses at once the events arrive one by one, and may take some minutes.
-- Without a callback URL the events wait for `GetUpdates`, like the others.
+- When callbacks are **pushed**, the payment ones are sent first. When PayGram blocks many addresses at once the events arrive one by one, and may take some minutes.
+- Without a callback URL the events wait for `GetUpdates`. There they come **mixed with your payment callbacks**, oldest first, 20 at a time, with no priority: after many blocks a payment may be some pages away, so keep calling `GetUpdates` until it returns none.
 
 ## Order of the events
 
@@ -178,7 +178,9 @@ Have the callback handler running first, then read the list: an address blocked 
 
 ### Realign
 
-Callbacks can be lost: your endpoint was down for more than 15 days, it answered 404 for a day, you cancelled the pending ones with `CancelPendingCallbacks`, or, rarely, PayGram corrected the list by hand, which sends no callback. So realign regularly:
+If your account was switched off (or suspended) and then on again, realign at once: the events of that time were not sent, and some from before it may be missing too. Late ones may still come: the `eventId` rule settles them.
+
+Callbacks can be lost also in other ways: your endpoint was down for more than 15 days, it answered 404 for a day, you cancelled the pending ones with `CancelPendingCallbacks`, or, rarely, PayGram corrected the list by hand, which sends no callback. So realign regularly:
 
 ```
 start = now
@@ -198,7 +200,8 @@ The last condition matters: an address blocked while you were reading may be mis
 - [ ] 200 is answered for repeats and old events too
 - [ ] The highest `eventId` is kept per address, also after an unblock
 - [ ] `0x…`, `bc1…`, `ltc1…` compared in lower case, the others exactly
-- [ ] The whole list is read at the first load, and at least once a day
+- [ ] The whole list is read at the first load, and at least once a day, and after your account was switched off and on again
+- [ ] If you poll: `GetUpdates` is called until it returns none
 - [ ] A failed page never empties your list
-- [ ] The note is treated as untrusted text: escape it before you show it
+- [ ] The note is treated as untrusted text: escape it before you show it, do not parse it
 
