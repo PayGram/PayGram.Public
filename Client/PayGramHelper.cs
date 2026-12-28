@@ -25,6 +25,7 @@
 		public const string PAY_VOUCHER_V2_METHOD = "PayVoucherV2";
 		public const string CHECK_UNIQUE_METHOD = "CheckUnique";
 		public const string GET_STATEMENT_V2_METHOD = "GetStatementV2";
+		public const string GET_BLOCKED_ADDRESSES_METHOD = "GetBlockedAddresses";
 
 		// tokens are used in the PayGramUsersController as query string parameters
 		public const string INVOICEID_TOKEN_NAME = "invguid";

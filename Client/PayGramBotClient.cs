@@ -214,6 +214,17 @@ namespace PayGram.Public.Client
 			var response = await ExecuteMethodAsync(Token, PayGramHelper.CANCEL_PENDING_CALLBACKS_METHOD, null, null);
 			return Read(response, () => new ResponseCancelPendingCallbacks() { ResponseCode = ResponseCodes.ResponseGenericError });
 		}
+		/// <summary>
+		/// A page of the withdrawal addresses PayGram blocks now, for the first load and to realign after lost callbacks
+		/// (<see cref="UserCallbackTypes.BlockedAddress"/>, docs/blocked-address-callbacks.md). Only for the accounts PayGram
+		/// enabled for it: any other gets <see cref="ResponseCodes.AuthError"/>.
+		/// </summary>
+		/// <returns>A <see cref="ResponseBlockedAddresses"/>. Does not return null.</returns>
+		public async Task<ResponseBlockedAddresses> GetBlockedAddressesAsync(GetBlockedAddressesRequest req)
+		{
+			var response = await ExecuteMethodAsync(Token, PayGramHelper.GET_BLOCKED_ADDRESSES_METHOD, null, req);
+			return Read(response, () => new ResponseBlockedAddresses(ResponseCodes.ResponseGenericError));
+		}
 		public async Task<ResponseGetExchangeRates?> GetExchangeRatesAsync()
 		{
 			var response = await ExecuteMethodAsync(Token, PayGramHelper.EXCHANGE_RATES_METHOD, null, null);
